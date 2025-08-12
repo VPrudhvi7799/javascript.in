@@ -1,0 +1,187 @@
+STRUCTURE
+your-repo-name/
+│
+├── index.html
+├── script.js
+└── data/
+    └── events.json
+
+
+
+
+INDEX
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Event Timeline</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 20px;
+    }
+    #timeline {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .event-marker {
+      padding: 10px;
+      background: #eee;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    #modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      justify-content: center;
+      align-items: center;
+    }
+    #modalContent {
+      background: white;
+      padding: 20px;
+      border-radius: 5px;
+      max-width: 600px;
+      width: 90%;
+    }
+    #modal img {
+      max-width: 100%;
+      margin-top: 10px;
+    }
+    #closeModal {
+      float: right;
+      cursor: pointer;
+      color: red;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Event Timeline</h1>
+  <div id="timeline"></div>
+
+  <div id="modal">
+    <div id="modalContent">
+      <span id="closeModal">✖</span>
+      <h2 id="modalTitle"></h2>
+      <p id="modalYear"></p>
+      <p id="modalDescription"></p>
+      <img id="modalImage" src="" alt="Event Image" />
+      <p><strong>Category:</strong> <span id="modalCategory"></span></p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
+
+SCRIPT
+document.addEventListener("DOMContentLoaded", () => {
+  const timeline = document.getElementById("timeline");
+  const modal = document.getElementById("modal");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalYear = document.getElementById("modalYear");
+  const modalDescription = document.getElementById("modalDescription");
+  const modalImage = document.getElementById("modalImage");
+  const modalCategory = document.getElementById("modalCategory");
+  const closeModal = document.getElementById("closeModal");
+
+  fetch("data/events.json")
+    .then((response) => {
+      if (!response.ok) throw new Error("Failed to load events.");
+      return response.json();
+    })
+    .then((events) => {
+      events.forEach((event) => {
+        const marker = document.createElement("div");
+        marker.className = "event-marker";
+        marker.textContent = event.year;
+        marker.addEventListener("click", () => {
+          modalTitle.textContent = event.title;
+          modalYear.textContent = `Year: ${event.year}`;
+          modalDescription.textContent = event.description;
+          modalImage.src = event.imageURL;
+          modalCategory.textContent = event.category;
+          modal.style.display = "flex";
+        });
+        timeline.appendChild(marker);
+      });
+    })
+    .catch((err) => console.error(err));
+
+  closeModal.addEventListener("click", () => {
+    modal.style.display = "none";
+  });
+
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) {
+      modal.style.display = "none";
+    }
+  });
+});
+
+CODE
+[
+  {
+    "year": "1990",
+    "title": "World Wide Web Invented",
+    "description": "Tim Berners-Lee invents the World Wide Web while at CERN.",
+    "imageURL": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Tim_Berners-Lee.jpg",
+    "category": "Technology"
+  },
+  {
+    "year": "1969",
+    "title": "Moon Landing",
+    "description": "Apollo 11 lands on the moon. Neil Armstrong becomes the first person to walk on the moon.",
+    "imageURL": "https://upload.wikimedia.org/wikipedia/commons/9/99/Apollo_11_lunar_module.jpg",
+    "category": "Space"
+  },
+  {
+    "year": "2008",
+    "title": "Global Financial Crisis",
+    "description": "The collapse of major financial institutions leads to a worldwide economic downturn.",
+    "imageURL": "https://upload.wikimedia.org/wikipedia/commons/4/49/Wall_Street_sign.jpg",
+    "category": "Economy"
+  },
+  {
+    "year": "2001",
+    "title": "9/11 Attacks",
+    "description": "Terrorist attacks destroy the World Trade Center in New York.",
+    "imageURL": "https://upload.wikimedia.org/wikipedia/commons/3/3c/World_Trade_Center_after_9-11_attacks.jpg",
+    "category": "History"
+  },
+  {
+    "year": "2020",
+    "title": "COVID-19 Pandemic",
+    "description": "A novel coronavirus outbreak causes a global pandemic.",
+    "imageURL": "https://upload.wikimedia.org/wikipedia/commons/4/49/Coronavirus_SARS-CoV-2.jpg",
+    "category": "Health"
+  },
+  {
+    "year": "1989",
+    "title": "Fall of the Berlin Wall",
+    "description": "The Berlin Wall falls, marking the end of the Cold War.",
+    "imageURL": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Berlin_Wall_1989.jpg",
+    "category": "History"
+  },
+  {
+    "year": "2012",
+    "title": "Curiosity Rover Lands on Mars",
+    "description": "NASA's Curiosity rover successfully lands on Mars.",
+    "imageURL": "https://upload.wikimedia.org/wikipedia/commons/5/58/Mars_Curiosity_Rover.jpg",
+    "category": "Space"
+  },
+  {
+    "year": "2007",
+    "title": "First iPhone Released",
+    "description": "Apple releases the first iPhone, revolutionizing mobile technology.",
+    "imageURL": "https://upload.wikimedia.org/wikipedia/commons/f/fa/IPhone_2G_PSD_Mock.png",
+    "category": "Technology"
+  }
+]
